@@ -46,6 +46,9 @@ main {
   padding: 13px 12px 10px;
 }
 
+.month:hover,
+.month:focus-within { position: relative; z-index: 1; }
+
 .month h2 {
   margin: 0 0 8px;
   padding: 0 3px 10px;
@@ -83,9 +86,19 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+.day-cell {
+  position: relative;
+  min-width: 0;
+}
+
+.day-cell:hover,
+.day-cell:focus-within { z-index: 1; }
+
 .day {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   width: 100%;
   height: 100%;
   padding: 0;
@@ -98,20 +111,53 @@ button:focus-visible {
 
 .day-number {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: min(28px, 100%);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--tint, transparent);
   align-items: center;
   justify-items: center;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
   font-size: 1.1rem;
   font-weight: 500;
   line-height: 1;
 }
 
 .day-number.OF, .day-number.DO, .day-number.VA, .day-number.CU, .day-number.PR, .day-number.LI, .day-number.holiday {
-  font-weight: 650;
+  font-weight: 600;
+}
+
+.day-digit {
+  /* Center the visible glyphs rather than the font's line box. */
+  transform: translateY(.04em);
+}
+
+.day-tooltip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  width: max-content;
+  max-width: min(120px, 85vw);
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: #233044;
+  box-shadow: 0 3px 10px rgb(23 43 63 / 18%);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  pointer-events: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transform: translateX(-50%);
+}
+
+.tooltip-left .day-tooltip { left: 0; transform: none; }
+.tooltip-right .day-tooltip { left: auto; right: 0; transform: none; }
+.day-cell:hover .day-tooltip,
+.day:focus-visible + .day-tooltip {
+  display: block;
 }
 
 .day:not(:disabled):hover .day-number {
@@ -121,11 +167,11 @@ button:focus-visible {
 .day:disabled { cursor: default; }
 
 .OF { --ink: #0969da; --tint: #bce9ff; }
-.DO { --ink: #6639ba; --tint: #bd9cf8; }
+.DO { --ink: #6639ba; --tint: #dfcdfb; }
 .VA { --ink: #805600; --tint: #ffe58a; }
-.CU { --ink: #a40e6d; --tint: #ffb9df; }
+.CU { --ink: #a40e6d; --tint: #ffd5ea; }
 .PR { --ink: #bc4c00; --tint: #ffc6a1; }
-.LI { --ink: #cf222e; --tint: #ffa1a5; }
+.LI { --ink: #cf222e; --tint: #ffc4c7; }
 .holiday { --ink: #116329; --tint: #c5f7b9; }
 .day.weekend .day-number:not(.holiday) { color: #8793a3; font-weight: 400; }
 
@@ -198,7 +244,7 @@ aside {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: .77rem;
+  font-size: .95rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -228,7 +274,7 @@ th:last-child, td:last-child { padding-right: 0; }
   .calendar { gap: 11px; }
   .month { padding: 13px 10px 10px; }
   .month h2 { font-size: 1.02rem; }
-  .day-number { width: 28px; height: 28px; font-size: 1.1rem; }
+  .day-number { font-size: 1.1rem; }
 }
 
 @media (max-width: 1080px) {
@@ -248,14 +294,14 @@ th:last-child, td:last-child { padding-right: 0; }
   .month { min-height: 280px; padding: 12px 9px 10px; }
   .month h2 { font-size: 1rem; }
   .days { grid-template-rows: 23px repeat(6, minmax(28px, 1fr)); }
-  .day-number { width: 28px; height: 28px; font-size: 1.05rem; }
+  .day-number { font-size: 1.05rem; }
   .panel { padding: 16px; }
 }
 
-@media (max-width: 390px) {
+@media (max-width: 500px) {
   .calendar { grid-template-columns: 1fr; }
   .month { min-height: 280px; padding: 13px; }
   .month h2 { font-size: 1.1rem; }
   .days { grid-template-rows: 24px repeat(6, minmax(28px, 1fr)); }
-  .day-number { width: 28px; height: 28px; font-size: 1.05rem; }
+  .day-number { font-size: 1.05rem; }
 }

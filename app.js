@@ -51,18 +51,27 @@ function render() {
       const d=i-first+1;
       if(d<1||d>count){grid.append(el('span'));continue;}
       const date=dateKey(m,d),holiday=holidays[date.slice(5)],weekend=i%7===0||i%7===6,code=days[date];
+      const cell=el('span','day-cell '+(i%7<2?'tooltip-left':i%7>4?'tooltip-right':''));
       const b=el('button','day '+(weekend?'weekend':''));
-      b.append(el('span','day-number '+(holiday?'holiday':(!weekend&&has(types,code)?code:'')),d));
+      const number=el('span','day-number '+(holiday?'holiday':(!weekend&&has(types,code)?code:'')));
+      number.append(el('span','day-digit',d));
+      b.append(number);
       b.type='button';b.dataset.date=date;b.disabled=Boolean(holiday||weekend);
       const reference=holiday||(!weekend&&has(types,code)?types[code]:null);
       const description=reference||(weekend?'Fin de semana':'Sin asignar');
-      if(reference||weekend)b.title=description;
+      if(weekend&&!reference)b.title=description;
       b.setAttribute('aria-label',d+' de '+months[m]+': '+description);
       if(!holiday&&!weekend){
         work++;if(has(types,code)){totals[code]++;if(code==='OF')office++;else leave++;}
         b.onclick=()=>{if(!selected||days[date]===selected)delete days[date];else days[date]=selected;save();render();const next=cal.querySelector('[data-date="'+date+'"]');if(next)next.focus();};
       }
-      grid.append(b);
+      cell.append(b);
+      if(reference){
+        const tooltip=el('span','day-tooltip',reference);
+        tooltip.setAttribute('aria-hidden','true');
+        cell.append(tooltip);
+      }
+      grid.append(cell);
     }
     card.append(grid);cal.append(card);
     const eligible=work-leave,target=Math.ceil(eligible*40/100);
