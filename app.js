@@ -2,7 +2,7 @@
 const year = 2027;
 const key = 'work-calendar:v1';
 const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const types = {OF:'Oficina',VA:'Vacaciones',DO:'Días off',CU:'Cumpleaños',PR:'Día del programador',LI:'Licencia'};
+const types = {OF:'Oficina',VA:'Vacaciones',DO:'Días off',CU:'Cumpleaños',PR:'Programador',LI:'Licencia'};
 const quotas = {DO:12,CU:1,PR:1};
 const labels = {OF:'ofi',DO:'off',VA:'vac',CU:'cum',PR:'prog',LI:'lic',holiday:'fer'};
 const holidays = {'01-01':'Año Nuevo','02-08':'Carnaval','02-09':'Carnaval','03-24':'Memoria, Verdad y Justicia','03-25':'Jueves Santo','03-26':'Viernes Santo','04-02':'Malvinas','05-01':'Día del Trabajador','05-25':'Revolución de Mayo','06-20':'Manuel Belgrano','06-21':'Martín Miguel de Güemes (trasladado)','07-09':'Independencia','08-16':'José de San Martín (trasladado)','10-11':'Diversidad Cultural (trasladado)','11-20':'Soberanía Nacional (traslado pendiente)','12-08':'Inmaculada Concepción','12-25':'Navidad'};
@@ -31,15 +31,6 @@ function el(tag,cls,txt) {
   if(txt!==undefined)n.textContent=String(txt);
   return n;
 }
-function toolbar() {
-  const bar=$('tools');bar.replaceChildren();
-  for(const [code,name] of [...Object.entries(types),['','Borrar']]){
-    const b=el('button','badge tool '+code,name);b.type='button';
-    b.setAttribute('aria-pressed',String(code===selected));
-    b.onclick=()=>{selected=code;toolbar()};bar.append(b);
-  }
-  bar.append(el('span','badge tool holiday','Feriado'));
-}
 function render() {
   const cal=$('calendar'), summary=$('summary'), attendance=$('attendance');
   cal.replaceChildren();summary.replaceChildren();attendance.replaceChildren();
@@ -47,7 +38,7 @@ function render() {
   function addRow(name,work,office,target,eligible){
     const tr=el('tr');
     const pct=eligible?Math.round(office/eligible*100):0;
-    for(const v of [name,work,office+'/'+target,pct+'%'])tr.append(el('td','',v));
+    for(const v of [name,office+' / '+target,target,pct+'%'])tr.append(el('td','',v));
     if(office>=target&&target>0)tr.lastChild.classList.add('good');
     attendance.append(tr);
   }
@@ -62,13 +53,13 @@ function render() {
       if(d<1||d>count){grid.append(el('span'));continue;}
       const date=dateKey(m,d),holiday=holidays[date.slice(5)],weekend=i%7===0||i%7===6,code=days[date];
       const b=el('button','day '+(weekend?'weekend':''));
-      b.append(el('span','day-number',d));
+      b.append(el('span','day-number '+(holiday?'holiday':(!weekend&&has(types,code)?code:'')),d));
       b.type='button';b.dataset.date=date;b.disabled=Boolean(holiday||weekend);
       b.title=holiday||(weekend?'Fin de semana':types[code]||'Sin asignar');
       b.setAttribute('aria-label',d+' de '+months[m]+': '+b.title);
-      if(holiday){totals.holiday++;b.append(el('span','badge marker holiday',labels.holiday));}
+      if(holiday){totals.holiday++;b.append(el('span','marker holiday',labels.holiday));}
       else if(!weekend){
-        work++;if(has(types,code)){totals[code]++;b.append(el('span','badge marker '+code,labels[code]));if(code==='OF')office++;else leave++;}
+        work++;if(has(types,code)){totals[code]++;b.append(el('span','marker '+code,labels[code]));if(code==='OF')office++;else leave++;}
         b.onclick=()=>{if(!selected||days[date]===selected)delete days[date];else days[date]=selected;save();render();const next=cal.querySelector('[data-date="'+date+'"]');if(next)next.focus();};
       }
       grid.append(b);
@@ -76,13 +67,15 @@ function render() {
     card.append(grid);cal.append(card);
     const eligible=work-leave,target=Math.ceil(eligible*40/100);
     totals.work+=work;totals.eligible+=eligible;totals.target+=target;
-    addRow(months[m].slice(0,3),eligible,office,target,eligible);
+    addRow(months[m],eligible,office,target,eligible);
   }
   addRow('Total',totals.eligible,totals.OF,totals.target,totals.eligible);
   function stat(name,value,code){
-    const row=el('div','stat'),label=el('span','badge '+code,name);
+    const row=el('div','stat'),label=el('button','category '+code);
+    label.type='button';label.append(el('span','dot '+code),el('span','',name));
+    label.setAttribute('aria-pressed',String(selected===code));label.onclick=()=>{selected=code;render()};
     row.append(label,el('strong','',value));summary.append(row);
   }
-  for(const [code,name] of Object.entries(types))stat(name,has(quotas,code)?totals[code]+' / '+quotas[code]:totals[code],code);
+  for(const code of ['OF','VA','DO','CU','PR','LI'])stat(types[code],has(quotas,code)?totals[code]+' / '+quotas[code]:totals[code],code);
 }
-toolbar();render();
+render();
