@@ -1,24 +1,9 @@
 # Work Calendar
 
-Calendario laboral personal para Argentina. HTML, CSS y JavaScript nativos, sin dependencias, backend ni PWA.
+Calendario laboral argentino 2027. HTML, CSS y JavaScript sin dependencias. Diseño oscuro inspirado en GitHub: calendario a la izquierda (80%) y resumen a la derecha (20%).
 
-## Uso
+Seleccioná una categoría y hacé clic en un día hábil; repetí el clic o usá Borrar para quitarla. Los registros se guardan en localStorage bajo work-calendar:v1. No se envían a servidores.
 
-Abrir index.html en un navegador, o servir la carpeta con `python3 -m http.server 8000` y visitar http://localhost:8000. El almacenamiento de archivos file:// depende del navegador; se recomienda una URL HTTP estable.
+Cupos iniciales: VA 23, DO 11, CU 1. Presencialidad: 40% de días hábiles descontando licencias, redondeado hacia arriba por mes. Feriados según Ley 27.399; días turísticos y eventual traslado del 20/11 pendientes de confirmación. Fuente: https://www.argentina.gob.ar/feriados.
 
-Seleccionar una categoría y pulsar un día hábil. Pulsar nuevamente con la misma categoría o usar Borrar para quitarla. Los feriados y fines de semana no son editables como jornadas de trabajo.
-
-La configuración anual permite cambiar los cupos y el porcentaje de oficina. Los valores iniciales son ejemplos editables: 23 vacaciones, 11 días off, 1 cumpleaños y 40% de presencialidad. El objetivo mensual se redondea hacia arriba después de descontar licencias; Programado también se considera licencia para este cálculo.
-
-Los datos se guardan exclusivamente en localStorage, separados por año, bajo la clave work-calendar:v1. Exportar un backup JSON regularmente; importar reemplaza los datos locales previa confirmación. No se sincronizan dispositivos ni orígenes. No subir backups al repositorio.
-
-## Feriados
-
-2027 viene precargado según la Ley 27.399 y los traslados previstos por el régimen vigente al 1 de diciembre de 2026. Jueves Santo y feriados nacionales se tratan igual; se excluyen festividades religiosas particulares. Los días turísticos y el posible traslado de Soberanía Nacional están pendientes de confirmación oficial. La lista es editable; otros años se inician sin fechas precargadas.
-
-- https://www.argentina.gob.ar/feriados
-- https://www.argentina.gob.ar/normativa/nacional/ley-27399-281835/texto
-
-## GitHub Pages
-
-En Settings → Pages elegir Deploy from a branch, main, / (root), y guardar. La disponibilidad de Pages desde repositorios privados depende del plan de GitHub. Una web pública no publica los datos de localStorage, pero sí su código. No se requiere un workflow personalizado.
+Abrí index.html o serví la carpeta con python3 -m http.server 8000. GitHub Pages: Settings → Pages → main / root, si tu plan admite el repositorio privado.
