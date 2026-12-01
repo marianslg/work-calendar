@@ -4,7 +4,6 @@ const key = 'work-calendar:v1';
 const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const types = {OF:'Oficina',VA:'Vacaciones',DO:'Días off',CU:'Cumpleaños',PR:'Programador',LI:'Licencia'};
 const quotas = {DO:12,CU:1,PR:1};
-const labels = {OF:'ofi',DO:'off',VA:'vac',CU:'cum',PR:'prog',LI:'lic',holiday:'fer'};
 const holidays = {'01-01':'Año Nuevo','02-08':'Carnaval','02-09':'Carnaval','03-24':'Memoria, Verdad y Justicia','03-25':'Jueves Santo','03-26':'Viernes Santo','04-02':'Malvinas','05-01':'Día del Trabajador','05-25':'Revolución de Mayo','06-20':'Manuel Belgrano','06-21':'Martín Miguel de Güemes (trasladado)','07-09':'Independencia','08-16':'José de San Martín (trasladado)','10-11':'Diversidad Cultural (trasladado)','11-20':'Soberanía Nacional (traslado pendiente)','12-08':'Inmaculada Concepción','12-25':'Navidad'};
 const $ = id => document.getElementById(id);
 const has = (obj,k) => Object.prototype.hasOwnProperty.call(obj,k);
@@ -34,8 +33,8 @@ function el(tag,cls,txt) {
 function render() {
   const cal=$('calendar'), summary=$('summary'), attendance=$('attendance');
   cal.replaceChildren();summary.replaceChildren();attendance.replaceChildren();
-  const totals={work:0,eligible:0,target:0,holiday:0,OF:0,VA:0,DO:0,CU:0,PR:0,LI:0};
-  function addRow(name,work,office,target,eligible){
+  const totals={OF:0,VA:0,DO:0,CU:0,PR:0,LI:0};
+  function addRow(name,office,target,eligible){
     const tr=el('tr');
     const pct=eligible?Math.round(office/eligible*100):0;
     for(const v of [name,office+' / '+target,target,pct+'%'])tr.append(el('td','',v));
@@ -55,21 +54,20 @@ function render() {
       const b=el('button','day '+(weekend?'weekend':''));
       b.append(el('span','day-number '+(holiday?'holiday':(!weekend&&has(types,code)?code:'')),d));
       b.type='button';b.dataset.date=date;b.disabled=Boolean(holiday||weekend);
-      b.title=holiday||(weekend?'Fin de semana':types[code]||'Sin asignar');
-      b.setAttribute('aria-label',d+' de '+months[m]+': '+b.title);
-      if(holiday){totals.holiday++;b.append(el('span','marker holiday',labels.holiday));}
-      else if(!weekend){
-        work++;if(has(types,code)){totals[code]++;b.append(el('span','marker '+code,labels[code]));if(code==='OF')office++;else leave++;}
+      const reference=holiday||(!weekend&&has(types,code)?types[code]:null);
+      const description=reference||(weekend?'Fin de semana':'Sin asignar');
+      if(reference||weekend)b.title=description;
+      b.setAttribute('aria-label',d+' de '+months[m]+': '+description);
+      if(!holiday&&!weekend){
+        work++;if(has(types,code)){totals[code]++;if(code==='OF')office++;else leave++;}
         b.onclick=()=>{if(!selected||days[date]===selected)delete days[date];else days[date]=selected;save();render();const next=cal.querySelector('[data-date="'+date+'"]');if(next)next.focus();};
       }
       grid.append(b);
     }
     card.append(grid);cal.append(card);
     const eligible=work-leave,target=Math.ceil(eligible*40/100);
-    totals.work+=work;totals.eligible+=eligible;totals.target+=target;
-    addRow(months[m],eligible,office,target,eligible);
+    addRow(months[m],office,target,eligible);
   }
-  addRow('Total',totals.eligible,totals.OF,totals.target,totals.eligible);
   function stat(name,value,code){
     const row=el('div','stat'),label=el('button','category '+code);
     label.type='button';label.append(el('span','dot '+code),el('span','',name));

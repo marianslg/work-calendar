@@ -1,98 +1,125 @@
 :root {
   color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  color: #101b2b;
-  background: #fff;
-  --border: #cdd5df;
-  --muted: #596575;
+  font-size: 15px;
+  color: #233044;
+  background: #f3f5f8;
+  --surface: #fff;
+  --border: #e2e7ee;
+  --muted: #748094;
+  --accent: #315b77;
+  --shadow: 0 2px 8px rgb(23 43 63 / 4%), 0 12px 30px rgb(23 43 63 / 3%);
 }
+
 * { box-sizing: border-box; }
+
 body { margin: 0; }
+
 main {
   display: grid;
-  grid-template-columns: minmax(0, 3.3fr) minmax(0, 1fr);
-  gap: 19px;
-  padding: 38px 34px 26px;
-  min-height: 100vh;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 22px;
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 24px 32px 34px;
+  align-items: start;
 }
+
 .left, aside { min-width: 0; }
+
 .calendar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, 1fr);
-  gap: 18px 7px;
-  height: 100%;
+  gap: 14px;
 }
+
 .month, .panel {
   border: 1px solid var(--border);
-  border-radius: 13px;
-  background: #fff;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
-.month { padding: 15px 20px 14px; min-width: 0; }
+
+.month {
+  min-width: 0;
+  min-height: 280px;
+  padding: 13px 12px 10px;
+}
+
 .month h2 {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -.55px;
-  line-height: 1.25;
-  padding: 0 5px 12px;
-  margin: 0 0 4px;
-  border-bottom: 1px solid #e7ebef;
+  margin: 0 0 8px;
+  padding: 0 3px 10px;
+  border-bottom: 1px solid #edf0f4;
+  color: #26384b;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.35;
 }
+
 .days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: 29px repeat(6, minmax(37px, 1fr));
-  height: calc(100% - 47px);
+  grid-template-rows: 24px repeat(6, minmax(28px, 1fr));
+  row-gap: 4px;
+  height: calc(100% - 44px);
   align-items: stretch;
 }
+
 .weekday {
-  font-size: 14px;
-  color: var(--muted);
-  font-weight: 500;
-  text-align: center;
   align-self: start;
   padding-top: 4px;
+  color: #8a95a5;
+  font-size: .68rem;
+  font-weight: 650;
+  text-align: center;
+  text-transform: uppercase;
 }
+
 button { font: inherit; cursor: pointer; color: inherit; }
-button:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+
+button:focus-visible {
+  outline: 2px solid #477c9d;
+  outline-offset: 2px;
+}
+
 .day {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
   position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
   padding: 0;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: flex-start;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  place-items: center;
   font-variant-numeric: tabular-nums;
 }
+
 .day-number {
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--tint, transparent);
-  font-size: 17px;
-  font-weight: 400;
+  align-items: center;
+  justify-items: center;
+  font-size: 1.1rem;
+  font-weight: 500;
   line-height: 1;
 }
-.day-number.OF, .day-number.DO, .day-number.VA, .day-number.CU, .day-number.PR, .day-number.LI, .day-number.holiday { font-weight: 600; }
-.day .marker {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 12px;
-  color: var(--ink);
-  margin-top: -1px;
-  white-space: nowrap;
+
+.day-number.OF, .day-number.DO, .day-number.VA, .day-number.CU, .day-number.PR, .day-number.LI, .day-number.holiday {
+  font-weight: 650;
 }
-.day:not(:disabled):hover .day-number { box-shadow: 0 0 0 1px #a5b5c8; }
+
+.day:not(:disabled):hover .day-number {
+  box-shadow: 0 0 0 1px #9aabba;
+}
+
 .day:disabled { cursor: default; }
+
 .OF { --ink: #0969da; --tint: #bce9ff; }
 .DO { --ink: #6639ba; --tint: #bd9cf8; }
 .VA { --ink: #805600; --tint: #ffe58a; }
@@ -100,79 +127,135 @@ button:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
 .PR { --ink: #bc4c00; --tint: #ffc6a1; }
 .LI { --ink: #cf222e; --tint: #ffa1a5; }
 .holiday { --ink: #116329; --tint: #c5f7b9; }
-aside { display: flex; flex-direction: column; gap: 17px; }
-.panel { padding: 12px 23px; }
-.summary-panel { padding-top: 12px; padding-bottom: 12px; }
+.day.weekend .day-number:not(.holiday) { color: #8793a3; font-weight: 400; }
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel { padding: 18px 19px; }
+
+.panel h2 {
+  margin: 0 0 13px;
+  color: #26384b;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
 .stat {
   display: flex;
-  justify-content: space-between;
+  min-height: 47px;
+  border-bottom: 1px solid #edf0f4;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  min-height: 49px;
-  border-bottom: 1px solid #e4e9ef;
-  font-size: 21px;
+  font-size: .95rem;
 }
+
 .stat:last-child { border: 0; }
-.stat strong { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.stat strong {
+  color: #26384b;
+  font-size: .92rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .category {
+  display: flex;
+  min-width: 0;
+  padding: 5px 0;
   border: 0;
   background: transparent;
-  padding: 4px 0;
-  display: flex;
   align-items: center;
-  text-align: left;
-  gap: 17px;
+  gap: 11px;
   font-size: inherit;
-  font-weight: 400;
-  min-width: 0;
+  font-weight: 450;
+  text-align: left;
 }
-.dot { width: 27px; height: 27px; flex: 0 0 27px; border-radius: 50%; background: var(--tint); }
-.category[aria-pressed=true] .dot { box-shadow: inset 0 0 0 1px var(--ink); }
-.category:hover span:last-child { text-decoration: underline; text-underline-offset: 4px; }
-.attendance-panel { flex: 1; padding-top: 15px; }
-.attendance-panel h2 { margin: 0 0 20px; font-size: 24px; letter-spacing: -.6px; line-height: 1.25; font-weight: 700; white-space: nowrap; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
-th, td { padding: 7px 3px; text-align: right; white-space: nowrap; border-bottom: 1px solid #e4e9ef; }
-th { font-size: 13px; font-weight: 500; padding-bottom: 10px; }
-th:first-child, td:first-child { text-align: left; padding-left: 0; }
+
+.dot {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--tint);
+  flex: 0 0 19px;
+}
+
+.category[aria-pressed=true] .dot { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.category:hover span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+
+.attendance-panel { flex: 1; }
+
+.attendance-panel h2 { margin-bottom: 17px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .77rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th, td {
+  padding: 9px 3px;
+  border-bottom: 1px solid #edf0f4;
+  text-align: right;
+  white-space: nowrap;
+}
+
+th {
+  padding-top: 0;
+  padding-bottom: 10px;
+  color: #8a95a5;
+  font-size: .65rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .025em;
+}
+
+th:first-child, td:first-child { padding-left: 0; text-align: left; }
 th:last-child, td:last-child { padding-right: 0; }
-tr:last-child td { border: 0; font-weight: 600; }
-.good { color: #1a7f37; }
-@media (min-width: 1450px) {
-  .calendar { min-height: 925px; }
+.good { color: #39704e; }
+
+@media (max-width: 1400px) {
+  main { grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; padding: 24px 24px 28px; }
+  .calendar { gap: 11px; }
+  .month { padding: 13px 10px 10px; }
+  .month h2 { font-size: 1.02rem; }
+  .day-number { width: 28px; height: 28px; font-size: 1.1rem; }
 }
-@media (max-width: 1450px) {
-  main { padding: 26px 24px; gap: 15px; }
-  .month { padding: 12px 13px 10px; }
-  .month h2 { font-size: 21px; }
-  .panel { padding-left: 15px; padding-right: 15px; }
-  .stat { font-size: 18px; min-height: 43px; }
-  .dot { width: 23px; height: 23px; flex-basis: 23px; }
-  .category { gap: 12px; }
-  .attendance-panel h2 { font-size: 21px; }
-  table { font-size: 13px; }
-  th { font-size: 12px; }
-}
-@media (max-width: 1150px) {
-  main { grid-template-columns: minmax(0, 1fr) 275px; padding: 18px; gap: 12px; }
-  .calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; gap: 12px; }
-  .month { padding: 12px; }
-  .month h2 { font-size: 19px; }
-  .days { height: auto; }
-  .day-number { width: 27px; height: 27px; font-size: 15px; }
-}
-@media (max-width: 850px) {
-  main { display: flex; flex-direction: column; padding: 12px; }
-  aside { order: -1; display: grid; grid-template-columns: 1fr 1fr; }
+
+@media (max-width: 1080px) {
+  main { display: flex; flex-direction: column; }
+  aside { order: -1; }
+  .left { width: 100%; }
+  aside { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
   .calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .month { min-height: 280px; padding: 13px 12px 10px; }
+  .month h2 { font-size: 1.1rem; }
 }
-@media (max-width: 620px) {
+
+@media (max-width: 680px) {
+  main { gap: 14px; padding: 20px 16px 24px; }
   aside { display: flex; }
-  .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .month { padding: 9px; }
-  .month h2 { font-size: 17px; }
-  .day-number { width: 25px; height: 25px; font-size: 14px; }
+  .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .month { min-height: 280px; padding: 12px 9px 10px; }
+  .month h2 { font-size: 1rem; }
+  .days { grid-template-rows: 23px repeat(6, minmax(28px, 1fr)); }
+  .day-number { width: 28px; height: 28px; font-size: 1.05rem; }
+  .panel { padding: 16px; }
 }
-@media (max-width: 370px) {
+
+@media (max-width: 390px) {
   .calendar { grid-template-columns: 1fr; }
+  .month { min-height: 280px; padding: 13px; }
+  .month h2 { font-size: 1.1rem; }
+  .days { grid-template-rows: 24px repeat(6, minmax(28px, 1fr)); }
+  .day-number { width: 28px; height: 28px; font-size: 1.05rem; }
 }
