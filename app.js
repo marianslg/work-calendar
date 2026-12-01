@@ -2,8 +2,9 @@
 const year = 2027;
 const key = 'work-calendar:v1';
 const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const types = {OF:'Oficina',VA:'Vacaciones',DO:'Días off',CU:'Cumpleaños',PR:'Programado',LI:'Licencia'};
-const quotas = {VA:23,DO:11,CU:1};
+const types = {OF:'Oficina',VA:'Vacaciones',DO:'Días off',CU:'Cumpleaños',PR:'Día del programador',LI:'Licencia'};
+const quotas = {DO:12,CU:1,PR:1};
+const labels = {OF:'ofi',DO:'off',VA:'vac',CU:'cum',PR:'prog',LI:'lic',holiday:'fer'};
 const holidays = {'01-01':'Año Nuevo','02-08':'Carnaval','02-09':'Carnaval','03-24':'Memoria, Verdad y Justicia','03-25':'Jueves Santo','03-26':'Viernes Santo','04-02':'Malvinas','05-01':'Día del Trabajador','05-25':'Revolución de Mayo','06-20':'Manuel Belgrano','06-21':'Martín Miguel de Güemes (trasladado)','07-09':'Independencia','08-16':'José de San Martín (trasladado)','10-11':'Diversidad Cultural (trasladado)','11-20':'Soberanía Nacional (traslado pendiente)','12-08':'Inmaculada Concepción','12-25':'Navidad'};
 const $ = id => document.getElementById(id);
 const has = (obj,k) => Object.prototype.hasOwnProperty.call(obj,k);
@@ -17,12 +18,12 @@ try {
     const previous = state.years[year];
     if (previous && previous.days) for (const [date,code] of Object.entries(previous.days)) if (has(types,code)) days[date]=code;
   }
-} catch (err) { $('status').textContent = 'Almacenamiento no disponible'; }
+} catch (err) { console.warn('Almacenamiento no disponible', err); }
 function save() {
   state.year=year;
   state.years[year]={...(state.years[year]||{}),days};
-  try { localStorage.setItem(key,JSON.stringify(state)); $('status').textContent='Guardado local'; }
-  catch (err) { $('status').textContent='No se pudo guardar'; }
+  try { localStorage.setItem(key,JSON.stringify(state)); }
+  catch (err) { console.warn('No se pudo guardar', err); }
 }
 function el(tag,cls,txt) {
   const n=document.createElement(tag);
@@ -33,11 +34,11 @@ function el(tag,cls,txt) {
 function toolbar() {
   const bar=$('tools');bar.replaceChildren();
   for(const [code,name] of [...Object.entries(types),['','Borrar']]){
-    const b=el('button','tool '+code,name);b.type='button';
+    const b=el('button','badge tool '+code,name);b.type='button';
     b.setAttribute('aria-pressed',String(code===selected));
     b.onclick=()=>{selected=code;toolbar()};bar.append(b);
   }
-  bar.append(el('span','tool holiday','Feriado'));
+  bar.append(el('span','badge tool holiday','Feriado'));
 }
 function render() {
   const cal=$('calendar'), summary=$('summary'), attendance=$('attendance');
@@ -60,29 +61,28 @@ function render() {
       const d=i-first+1;
       if(d<1||d>count){grid.append(el('span'));continue;}
       const date=dateKey(m,d),holiday=holidays[date.slice(5)],weekend=i%7===0||i%7===6,code=days[date];
-      const b=el('button','day '+(holiday?'holiday':weekend?'weekend':code||''),d);
+      const b=el('button','day '+(weekend?'weekend':''));
+      b.append(el('span','day-number',d));
       b.type='button';b.dataset.date=date;b.disabled=Boolean(holiday||weekend);
       b.title=holiday||(weekend?'Fin de semana':types[code]||'Sin asignar');
       b.setAttribute('aria-label',d+' de '+months[m]+': '+b.title);
-      if(holiday){totals.holiday++;b.append(el('small','','F'));}
+      if(holiday){totals.holiday++;b.append(el('span','badge marker holiday',labels.holiday));}
       else if(!weekend){
-        work++;if(has(types,code)){totals[code]++;b.append(el('small','',code));if(code==='OF')office++;else leave++;}
+        work++;if(has(types,code)){totals[code]++;b.append(el('span','badge marker '+code,labels[code]));if(code==='OF')office++;else leave++;}
         b.onclick=()=>{if(!selected||days[date]===selected)delete days[date];else days[date]=selected;save();render();const next=cal.querySelector('[data-date="'+date+'"]');if(next)next.focus();};
       }
       grid.append(b);
     }
     card.append(grid);cal.append(card);
-    const eligible=work-leave,target=Math.ceil(eligible*0.4);
+    const eligible=work-leave,target=Math.ceil(eligible*40/100);
     totals.work+=work;totals.eligible+=eligible;totals.target+=target;
-    addRow(months[m].slice(0,3),work,office,target,eligible);
+    addRow(months[m].slice(0,3),eligible,office,target,eligible);
   }
-  addRow('Total',totals.work,totals.OF,totals.target,totals.eligible);
+  addRow('Total',totals.eligible,totals.OF,totals.target,totals.eligible);
   function stat(name,value,code){
-    const row=el('div','stat'),label=el('span','',name);
-    if(code)label.prepend(el('i','dot '+code));
+    const row=el('div','stat'),label=el('span','badge '+code,name);
     row.append(label,el('strong','',value));summary.append(row);
   }
-  stat('Días hábiles',totals.work);stat('Feriados',totals.holiday,'holiday');
   for(const [code,name] of Object.entries(types))stat(name,has(quotas,code)?totals[code]+' / '+quotas[code]:totals[code],code);
 }
 toolbar();render();
