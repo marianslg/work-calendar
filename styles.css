@@ -171,7 +171,7 @@ button:focus-visible {
 .VA { --ink: #805600; --tint: #ffe58a; }
 .CU { --ink: #a40e6d; --tint: #ffd5ea; }
 .PR { --ink: #bc4c00; --tint: #ffc6a1; }
-.LI { --ink: #cf222e; --tint: #ffc4c7; }
+.LI { --ink: #116b68; --tint: #aee8e0; }
 .holiday { --ink: #116329; --tint: #c5f7b9; }
 .day.weekend .day-number:not(.holiday) { color: #8793a3; font-weight: 400; }
 
